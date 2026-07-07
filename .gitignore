@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.deepeval/
+
+# Regenerable and large runtime artifacts
+outputs/video/
+outputs/frames/
+outputs/faces/
+outputs/groups/
+outputs/*.npz
+outputs/.*.state.json
+outputs/frame_metadata.*
+outputs/milestone2_technical_analysis.md
+outputs/search_results/
+tmp/
+submission_report/
+
+# Keep final evidence and reports; ignore LaTeX build debris
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.82in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{parskip}
+
+\definecolor{navy}{HTML}{12355B}
+\definecolor{blue}{HTML}{2E75B6}
+\definecolor{lightblue}{HTML}{EAF2F8}
+\definecolor{muted}{HTML}{555555}
+
+\hypersetup{colorlinks=true, linkcolor=navy, urlcolor=blue}
+\Urlmuskip=0mu plus 1mu
+\captionsetup{font=small, labelfont=bf, skip=5pt}
+\setlist{leftmargin=1.4em, itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.18}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Video Face Analytics}
+\fancyhead[R]{\small\color{muted}R. S. Naveensankar}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\input{outputs/report_metrics.tex}
+
+\newcommand{\sectionrule}{\vspace{-4pt}\noindent\color{blue}\rule{\linewidth}{0.5pt}\color{black}\par\vspace{2pt}}
+\newcommand{\resultnote}[1]{%
+  \begin{center}
+  \fcolorbox{blue}{lightblue}{\parbox{0.92\linewidth}{#1}}
+  \end{center}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{navy}Quality-Aware Video Face Analytics}\\[4pt]
+{\Large\bfseries Detection, Identity Grouping, and Occurrence Analysis}\\[12pt]
+{\large Technical Project Report}\\[14pt]
+\begin{tabular}{>{\bfseries}r l}
+Prepared by: & R. S. Naveensankar \\
+Date: & \ReportDate \\
+Source video: & \href{https://www.youtube.com/watch?v=d2g9HlwoC-s}{youtube.com/watch?v=d2g9HlwoC-s} \\
+\end{tabular}
+\end{center}
+
+\vspace{4pt}\hrule\vspace{8pt}
+
+\section*{Executive Summary}
+This project implements an original, modular computer-vision workflow for measuring recurring faces in a video. The workflow downloads the source, extracts one timestamped frame per second, detects faces with InsightFace, removes crops that are too small or out of focus for credible reporting, converts retained faces into ArcFace embeddings, and groups similar embeddings with DBSCAN. The final stage generates occurrence statistics, label-free consistency checks, and lossless visual evidence.
+
+The completed run processed \TotalFrames{} sampled frames from a \VideoResolution{} source. The detector produced \CandidateDetections{} candidates; \RejectedSmall{} were rejected for insufficient native size and \RejectedBlurred{} for insufficient focus, leaving \AcceptedFaces{} report-usable crops. DBSCAN produced \EstimatedGroups{} estimated identity groups, including \RecurringGroups{} groups observed in at least two accepted frames. The largest group was \MostFrequentFace{} with \MostFrequentCount{} accepted occurrences.
+
+No independently labelled identity set was supplied. Therefore, this report does not present accuracy, precision, or recall as if they were ground-truth measurements. Instead, it reports same-frame identity conflicts and within-group embedding cohesion, then uses contact sheets for human inspection.
+
+\section{Problem Statement and Objectives}
+\sectionrule
+The task is to determine which faces recur in an unknown video and how frequently they are detected. The number and identity of people are not known before processing, so the solution must operate without supervised training on this video and without a predefined cluster count.
+
+The implementation has five concrete objectives:
+\begin{enumerate}
+  \item acquire the best practical source resolution and record reproducible input metadata;
+  \item extract timestamped frames at a fixed sampling rate;
+  \item detect every candidate face while keeping poor crops out of the report;
+  \item group accepted face embeddings into estimated recurring identities; and
+  \item publish auditable tables, machine-readable artifacts, and clear visual evidence.
+\end{enumerate}
+
+An occurrence in this report means that an accepted face was present in one sampled frame. It is not a claim about distinct scene appearances, exact screen time, or a person's real-world identity.
+
+\section{System Architecture}
+\sectionrule
+The implementation is divided into independently runnable Python stages. Each stage writes an inspectable artifact used by the next stage, while \texttt{run\_pipeline.py} provides the public command-line interface and handles stage reuse.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{outputs/report_assets/architecture.png}
+\caption{Architecture of the independently implemented modular pipeline.}
+\end{figure}
+
+The principal modules are \texttt{download.py}, \texttt{extract\_frames.py}, \texttt{detect\_faces.py}, \texttt{recognize.py}, \texttt{analytics.py}, and \texttt{report\_visuals.py}. Configuration and pure utility functions are isolated so thresholds, paths, and calculations remain consistent across stages. The earlier \texttt{src/pipeline.py} command is retained as a compatibility entry point.
+
+\section{Methodology}
+\sectionrule
+
+\subsection{Source Acquisition and Frame Extraction}
+The source is acquired with \texttt{yt-dlp}. Separate video and audio streams are merged through the bundled FFmpeg runtime when needed, and the downloader requests a stream no higher than 1080p. The resulting run used a \VideoResolution{} source. OpenCV seeks by timestamp and stores frames at \SamplingRate{} FPS, producing \TotalFrames{} timestamped JPEG images and a \texttt{frames.csv} mapping.
+
+Fixed-rate sampling makes the occurrence count easy to interpret and keeps processing tractable. Its limitation is temporal: a face visible only between samples can be missed, while the same face held on screen across multiple seconds contributes multiple occurrences.
+
+\subsection{Face Detection and Quality Control}
+The preferred backend is \PipelineBackend. InsightFace supplies bounding boxes, confidence scores, and normalized ArcFace embeddings from a common model pack. Detection is performed at a 1024 by 1024 model input size to preserve more detail than the earlier 640-pixel configuration.
+
+Every detection is cropped with contextual margin and evaluated before it enters recognition. A crop is rejected when either face dimension is below \MinFaceSize{} source pixels or its Laplacian focus score is below \MinSharpness. Accepted crops are stored at high JPEG quality, while contact sheets are stored as lossless PNG. A ranking score combining native face area, focus, and detection confidence is used only to select report examples; it does not alter occurrence counts.
+
+\subsection{Face Representation and Grouping}
+For every accepted face, ArcFace returns a normalized embedding. Cosine distance is computed for all accepted embeddings, and DBSCAN groups faces using distance threshold \ClusterEps{} with \texttt{min\_samples=1}. DBSCAN was selected because the number of people is unknown and it can form a variable number of groups.
+
+Raw DBSCAN labels are converted into stable report identifiers. Groups are ranked first by occurrence count and then by earliest timestamp, producing names such as \texttt{Face\_001}. This makes the most frequent accepted group predictable across report generation even though the underlying cluster labels are arbitrary.
+
+\subsection{Artifacts and Reproducibility}
+The stages communicate through explicit artifacts: frame metadata, face metadata, embeddings, identity assignments, occurrence counts, detection accounting, and a consolidated JSON summary. Stage signatures include the relevant parameters and input fingerprints, allowing unchanged intermediates to be reused while ensuring that parameter changes trigger recomputation.
+
+\section{Alternative Approaches Considered}
+\sectionrule
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\bfseries\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.19\linewidth}}
+\toprule
+Approach & Benefit & Limitation for this task & Decision \\
+\midrule
+Haar cascade & Very small dependency and fast CPU execution & Weak on pose, scale, and partial faces; no recognition embedding & Available only through explicit fallback \\
+MTCNN & Joint detection and landmarks & Adds another model stack and is slower for long CPU runs & Not selected \\
+K-Means & Simple and widely understood & Requires the number of identities before processing & Not suitable \\
+Agglomerative clustering & Can expose a hierarchy of possible merges & Requires a linkage policy and threshold review & Valuable future comparison \\
+Manual grouping & Strong human judgment on difficult crops & Slow, subjective, and difficult to reproduce & Used only for visual audit \\
+\bottomrule
+\end{tabular}
+\caption{Alternatives evaluated against the assignment requirements.}
+\end{table}
+
+\section{Challenges, Mitigations, and Limitations}
+\sectionrule
+\begin{itemize}
+  \item \textbf{Small and blurred faces.} Enlarging a poor crop does not create new facial detail. The pipeline therefore rejects inadequate native crops and records the rejection reason.
+  \item \textbf{Pose and lighting variation.} ArcFace is more robust than pixel comparison, but strong profiles and occlusion can still split one person into several groups.
+  \item \textbf{Clustering sensitivity.} DBSCAN can merge through chains of moderately similar samples or fragment the same person when the threshold is strict. The chosen threshold is reported and the galleries remain available for review.
+  \item \textbf{Multiple faces in one frame.} Independent detections can be assigned to the same cluster. The same-frame conflict check reports this failure mode but does not claim to eliminate every incorrect merge.
+  \item \textbf{No labelled ground truth.} Visual consistency and embedding cohesion are useful diagnostics, not substitutes for identity labels. Ground-truth accuracy, precision, and recall remain not measured.
+  \item \textbf{Occurrence interpretation.} Counts represent accepted sampled frames. They should not be presented as exact scene appearances or continuous screen-time measurements.
+\end{itemize}
+
+\section{Results and Analysis}
+\sectionrule
+
+\subsection{Processing and Detection Summary}
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\bfseries}p{0.52\linewidth} p{0.30\linewidth}}
+\toprule
+Metric & Measured value \\
+\midrule
+Source resolution & \VideoResolution \\
+Sampling rate & \SamplingRate{} FPS \\
+Extracted frames & \TotalFrames \\
+Candidate detections & \CandidateDetections \\
+Rejected: below \MinFaceSize{} px & \RejectedSmall \\
+Rejected: focus below \MinSharpness & \RejectedBlurred \\
+Accepted report-usable faces & \AcceptedFaces \\
+Estimated identity groups & \EstimatedGroups \\
+Recurring groups (at least two frames) & \RecurringGroups \\
+Most frequent accepted group & \MostFrequentFace{} (\MostFrequentCount) \\
+\bottomrule
+\end{tabular}
+\caption{Results generated directly from the pipeline summary.}
+\end{table}
+
+\subsection{Top Occurrence Counts}
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\bfseries}l r}
+\toprule
+Face ID & Accepted sampled frames \\
+\midrule
+\input{outputs/report_occurrence_rows.tex}
+\end{tabular}
+\caption{Highest-ranked estimated identities by accepted occurrence count.}
+\end{table}
+
+\subsection{Featured Recurring Groups}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{outputs/report_assets/featured_faces.png}
+\caption{Highest-quality representative crop for each recurring group, ordered by accepted occurrence count.}
+\end{figure}
+
+\subsection{Most Frequent Accepted Group}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{outputs/report_assets/top_identity.png}
+\caption{Clear, time-ordered samples for \MostFrequentFace. Low-detail candidates are not included.}
+\end{figure}
+
+\subsection{Occurrence Distribution}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{outputs/report_assets/occurrence_distribution.png}
+\caption{Accepted-frame counts across all estimated identity groups. The red line marks the recurring-group threshold.}
+\end{figure}
+
+\section{Validation and Interpretation}
+\sectionrule
+\begin{table}[H]
+\centering
+\begin{tabular}{>{\bfseries\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.38\linewidth}}
+\toprule
+Check & Result & Interpretation \\
+\midrule
+Same-frame identity conflicts & \CooccurrenceConflicts & Number of frame/identity pairs assigned to more than one face \\
+Mean within-group cosine similarity & \MeanGroupCohesion & Average cohesion for groups containing at least two accepted faces \\
+Ground-truth accuracy & Not measured & No independently labelled identity set was supplied \\
+Ground-truth precision / recall & Not measured & Label-free checks cannot replace human identity annotations \\
+\bottomrule
+\end{tabular}
+\caption{Validation evidence and its limits.}
+\end{table}
+
+\resultnote{\textbf{Interpretation rule.} The estimated group count is a model output, not a verified count of real people. The figures and CSV files make the result auditable, while the absence of ground truth is stated rather than hidden behind unsupported performance percentages.}
+
+\section{Conclusion}
+\sectionrule
+The project delivers a reproducible modular pipeline that converts a video into quality-controlled face crops, estimated recurring identities, occurrence statistics, and visual evidence. From \TotalFrames{} sampled frames, \CandidateDetections{} candidates were considered and \AcceptedFaces{} met the reporting thresholds. These crops formed \EstimatedGroups{} estimated groups; \MostFrequentFace{} was the largest with \MostFrequentCount{} accepted occurrences.
+
+The report's central improvement is not cosmetic enlargement. It is explicit rejection of source material that cannot support a clear face, paired with lossless report figures and measured rejection counts. The principal remaining uncertainty is identity grouping without labels: DBSCAN provides a practical estimate, but cross-scene pose changes and visually similar faces can still cause splits or merges. Future work should compare complete-linkage clustering or tracking-based templates against a small human-labelled validation subset.
+
+\section*{References}
+\begin{enumerate}
+  \item \href{https://github.com/deepinsight/insightface}{InsightFace project documentation}.
+  \item \href{https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html}{scikit-learn DBSCAN documentation}.
+  \item \href{https://docs.opencv.org/}{OpenCV documentation}.
+
+\end{document}

@@ -1,0 +1,9 @@
+{
+  "backend": "InsightFace buffalo_l (SCRFD detection and ArcFace embeddings)",
+  "candidate_detections": 1206,
+  "rejected_small": 851,
+  "rejected_blurred": 6,
+  "accepted_faces": 349,
+  "min_face_size": 36,
+  "min_sharpness": 15.0
+}
