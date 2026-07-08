@@ -1,0 +1,112 @@
+[
+  {
+    "start": "00:00:00",
+    "end": "00:00:08",
+    "mid": "00:00:04",
+    "frame_index": 4,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00004_00-00-04.jpg",
+    "text": "London Underground Extravaganza All 11 Lines! Tuesday 29 November 2016",
+    "confidence": 0.933510943917678,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:02:18",
+    "end": "00:02:20",
+    "mid": "00:02:19",
+    "frame_index": 139,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00139_00-02-19.jpg",
+    "text": "Central Line",
+    "confidence": 0.9108038738435047,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:04:39",
+    "end": "00:04:41",
+    "mid": "00:04:40",
+    "frame_index": 280,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00280_00-04-40.jpg",
+    "text": "Circle Line",
+    "confidence": 0.9993165637202786,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:05:49",
+    "end": "00:05:51",
+    "mid": "00:05:50",
+    "frame_index": 350,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00350_00-05-50.jpg",
+    "text": "District Line",
+    "confidence": 0.9635190964009901,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:08:54",
+    "end": "00:08:56",
+    "mid": "00:08:55",
+    "frame_index": 535,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00535_00-08-55.jpg",
+    "text": "Hammersmith & City Line",
+    "confidence": 0.9321667540427482,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:10:11",
+    "end": "00:10:13",
+    "mid": "00:10:12",
+    "frame_index": 612,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00612_00-10-12.jpg",
+    "text": "Jubilee Line",
+    "confidence": 0.9943032247414026,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:12:23",
+    "end": "00:12:26",
+    "mid": "00:12:25",
+    "frame_index": 745,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00745_00-12-25.jpg",
+    "text": "Metropolitan Line",
+    "confidence": 0.9637933618691877,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:14:58",
+    "end": "00:15:00",
+    "mid": "00:14:59",
+    "frame_index": 899,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_00899_00-14-59.jpg",
+    "text": "Northern Line",
+    "confidence": 0.9999854717377125,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:17:12",
+    "end": "00:17:14",
+    "mid": "00:17:13",
+    "frame_index": 1033,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_01033_00-17-13.jpg",
+    "text": "Piccadilly Line",
+    "confidence": 0.9793291605173245,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:19:44",
+    "end": "00:19:47",
+    "mid": "00:19:46",
+    "frame_index": 1186,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_01186_00-19-46.jpg",
+    "text": "Victoria Line",
+    "confidence": 0.9997077745481631,
+    "engine": "easyocr"
+  },
+  {
+    "start": "00:21:41",
+    "end": "00:21:43",
+    "mid": "00:21:42",
+    "frame_index": 1302,
+    "frame_path": "C:\\Users\\R.S.Naveensankar\\Desktop\\college\\Intern\\task 4\\outputs\\frames\\frame_01302_00-21-42.jpg",
+    "text": "Waterloo & City Line",
+    "confidence": 0.5798335698863237,
+    "engine": "easyocr"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "timestamp": "00:00:04",
+    "event_description": "Opening title identifies the project as London Underground Extravaganza: All 11 Lines, dated Tuesday 29 November 2016.",
+    "scene_index": 0,
+    "story_segment": "Opening title"
+  },
+  {
+    "timestamp": "00:00:09",
+    "event_description": "After the title card, the video begins on London Underground platforms around Embankment. Trains arrive, pause, and leave while passengers wait with luggage and move along the platform.",
+    "scene_index": 1,
+    "story_segment": "Bakerloo Line"
+  },
+  {
+    "timestamp": "00:02:18",
+    "event_description": "The journey moves to Central Line platforms, with red Central Line roundels visible and red-fronted trains entering and leaving the station.",
+    "scene_index": 2,
+    "story_segment": "Central Line"
+  },
+  {
+    "timestamp": "00:04:39",
+    "event_description": "A Circle Line section follows, showing platform views, train sides, and quieter moments between arrivals.",
+    "scene_index": 3,
+    "story_segment": "Circle Line"
+  },
+  {
+    "timestamp": "00:05:49",
+    "event_description": "The District Line segment shows a busier open platform scene with several passengers boarding and passing near the camera.",
+    "scene_index": 4,
+    "story_segment": "District Line"
+  },
+  {
+    "timestamp": "00:08:54",
+    "event_description": "The Hammersmith & City section continues the platform sequence, focusing on a waiting train, signage, and passengers preparing to board.",
+    "scene_index": 5,
+    "story_segment": "Hammersmith & City Line"
+  },
+  {
+    "timestamp": "00:10:11",
+    "event_description": "The Jubilee Line section is marked by station signage and train movement through a more modern-looking platform area.",
+    "scene_index": 6,
+    "story_segment": "Jubilee Line"
+  },
+  {
+    "timestamp": "00:12:23",
+    "event_description": "The Metropolitan Line segment shows a larger platform space, train doors, staff, and passengers near information boards.",
+    "scene_index": 7,
+    "story_segment": "Metropolitan Line"
+  },
+  {
+    "timestamp": "00:14:58",
+    "event_description": "The Northern Line section opens with a title card and returns to platform views, where trains pass and passengers board in short bursts.",
+    "scene_index": 8,
+    "story_segment": "Northern Line"
+  },
+  {
+    "timestamp": "00:17:12",
+    "event_description": "The Piccadilly Line section shows deeper station platforms and a train moving past the camera, followed by a crowded boarding moment.",
+    "scene_index": 9,
+    "story_segment": "Piccadilly Line"
+  },
+  {
+    "timestamp": "00:19:44",
+    "event_description": "The Victoria Line section shows repeated platform and train shots, with trains stopping close to the camera and leaving the platform.",
+    "scene_index": 10,
+    "story_segment": "Victoria Line"
+  },
+  {
+    "timestamp": "00:21:41",
+    "event_description": "The final section introduces the Waterloo & City Line and closes with more platform views and a train arriving near the end of the video.",
+    "scene_index": 11,
+    "story_segment": "Waterloo & City Line"
+  }
+]

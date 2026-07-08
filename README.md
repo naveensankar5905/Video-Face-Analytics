@@ -93,6 +93,23 @@ Milestone 2 outputs:
 - `outputs/search_results/`: HTML galleries for OCR searches.
 - `outputs/milestone2_technical_analysis.md`: OCR/captioning model notes, challenges, and samples.
 
+## Milestone 3: Story generation and video intelligence
+
+Generate scene-level story, summary, timeline, and enhanced frame metadata from the existing frame, face, and Milestone 2 outputs:
+
+```powershell
+python milestone3.py
+```
+
+Milestone 3 outputs:
+
+- `outputs/milestone3_story.md`: chronological story plus prompt-engineering comparison.
+- `outputs/milestone3_summary.md`: overall video summary and scene list.
+- `outputs/milestone3_timeline.json` and `outputs/milestone3_timeline.csv`: significant events with timestamps.
+- `outputs/frame_metadata_milestone3.json` and `outputs/frame_metadata_milestone3.csv`: enhanced metadata with story segment, event description, and scene index.
+- `outputs/milestone3_technical_analysis.md`: methodology, selected models, and prompt strategy.
+- `outputs/milestone3_intertitles.json`: OCR results for the detected line-title cards used as scene boundaries.
+
 ## Build the LaTeX report
 
 After the pipeline has generated `outputs/report_metrics.tex` and the PNG assets, compile from the project root with Tectonic:
